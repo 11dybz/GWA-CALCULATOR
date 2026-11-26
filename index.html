@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GWA Buddy</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6f5ff;--dot:#bde4ff;--ink:#122d3f;--soft:#506f86;--card:#fafdff;--field:#ebf7ff;--edge:#122d3f;
+--yel:#ffc93c;--pink:#638cff;--mint:#f3537d;--vio:#1f8ad6;--bad:#d62839;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:400 16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;overflow-x:hidden}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font:800 clamp(40px,9vw,68px)/1 "Baloo 2",Nunito,system-ui,sans-serif;margin:0;letter-spacing:-.01em;animation:titleIn .55s cubic-bezier(.25,1.45,.45,1)}
+h1 mark{background:var(--yel);color:#1f2350;padding:0 .18em;border-radius:12px;display:inline-block;transform:rotate(-2deg);transition:transform .25s cubic-bezier(.3,1.6,.4,1)}
+h1:hover mark{transform:rotate(2.5deg) scale(1.04)}
+@keyframes titleIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+h2,h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0}
+h2{font-size:28px}h3{font-size:20px}
+.sub{margin:10px 0 22px;color:var(--soft);font-weight:600;line-height:1.5;animation:fadeUp .45s ease .08s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tools{display:flex;gap:8px;align-items:center;padding-top:6px}
+.bar{position:relative;z-index:15;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px;animation:fadeUp .45s ease .14s both}
+.seg{display:inline-flex;gap:4px;padding:4px;border:3px solid var(--edge);border-radius:999px;background:var(--card)}
+.seg button{font:inherit;font-weight:800;border:0;background:none;color:var(--ink);padding:7px 16px;cursor:pointer;border-radius:999px;transition:background .2s ease,color .2s ease,transform .18s cubic-bezier(.3,1.5,.5,1)}
+.seg button:hover{transform:translateY(-1px)}
+.seg button:active{transform:scale(.94)}
+.seg button[aria-pressed="true"]{background:var(--vio);color:#fff;animation:pillPop .28s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pillPop{0%{transform:scale(.86)}65%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+/* Custom Pill Dropdown */
+.dd{position:relative;display:inline-block}
+.dd-btn{font:inherit;font-weight:800;border:3px solid var(--edge);border-radius:999px;background:var(--card);color:var(--ink);padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:transform .18s cubic-bezier(.3,1.5,.5,1),background .15s ease}
+.dd-btn:hover{transform:translateY(-1px)}
+.dd-btn:active{transform:scale(.97)}
+.dd-chev{width:8px;height:8px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateY(-2px) rotate(45deg);transition:transform .2s ease;display:inline-block}
+.dd-btn[aria-expanded="true"] .dd-chev{transform:translateY(2px) rotate(225deg)}
+.dd-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:176px;z-index:30;background:var(--card);border:3px solid var(--edge);border-radius:20px;padding:6px;display:grid;gap:3px;animation:ddPop .2s cubic-bezier(.3,1.5,.5,1)}
+@keyframes ddPop{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.dd-opt{font:inherit;font-weight:800;font-size:15px;border:0;background:none;color:var(--ink);padding:8px 14px;border-radius:14px;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background .14s ease,color .14s ease}
+.dd-opt:hover{background:var(--field)}
+.dd-opt[aria-selected="true"]{background:var(--vio);color:#fff}
+
+button:focus-visible,input:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.sheet{position:relative;z-index:1;background:var(--card);border:3px solid var(--edge);border-radius:24px;padding:20px;animation:sheetIn .35s cubic-bezier(.25,1.35,.45,1)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.tt{width:100%;font:800 22px "Baloo 2",Nunito,sans-serif;border:0;border-bottom:3px dashed var(--soft);background:none;color:var(--ink);padding:2px 0 6px;margin-bottom:14px;transition:border-color .2s}
+.tt:focus{border-bottom-color:var(--vio)}
+.tt::placeholder{color:var(--soft);opacity:.7}
+.hd,.row{display:grid;grid-template-columns:12px 1fr 112px 112px 44px 38px;gap:8px;align-items:center}
+.hd.term,.row.term{grid-template-columns:12px 1fr 112px 112px 38px}
+.hd{color:var(--soft);font-size:13px;font-weight:800;margin-bottom:4px}
+.row{margin-bottom:8px;animation:rowPop .3s cubic-bezier(.3,1.5,.5,1)}
+body[data-density="compact"] .row{margin-bottom:5px}
+body[data-density="compact"] input[type=number],body[data-density="compact"] .row input{padding:7px 10px}
+body[data-density="compact"] .inc,body[data-density="compact"] .x{height:34px}
+.row.leaving{opacity:0;transform:translateX(-12px) scale(.96);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+@keyframes rowPop{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+.row input,.row .dot{transition:opacity .2s ease,transform .2s cubic-bezier(.3,1.5,.5,1)}
+.row.off input,.row.off .dot{opacity:.42}
+.row.off .dot{transform:scale(.75)}
+.dot{width:12px;height:12px;border-radius:50%;animation:dotPulse .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dotPulse{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+input[type=number],.row input{font:inherit;font-weight:600;color:var(--ink);background:var(--field);border:2px solid transparent;border-radius:12px;padding:9px 11px;width:100%;min-width:0;transition:border-color .15s ease,transform .15s ease,background .2s ease}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus{border-color:var(--vio);transform:translateY(-1px)}
+.inc,.x{font:800 16px inherit;border:0;background:var(--field);color:var(--soft);cursor:pointer;border-radius:12px;height:38px;display:grid;place-items:center;padding:0;position:relative;transition:background .18s ease,color .18s ease,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.inc:hover,.x:hover:not(:disabled){transform:scale(1.07)}
+.inc:active,.x:active:not(:disabled){transform:scale(.9)}
+.inc[aria-pressed="true"]{background:var(--mint);color:#fff}
+.inc[aria-pressed="true"]::after{content:"";width:11px;height:6px;border-left:3px solid currentColor;border-bottom:3px solid currentColor;transform:translateY(-1px) rotate(-45deg);animation:checkPop .22s cubic-bezier(.3,1.7,.5,1)}
+.inc[aria-pressed="false"]{background:var(--yel);color:#1f2350;border:2px solid var(--edge)}
+.inc[aria-pressed="false"]::after{content:"";width:11px;height:3px;border-radius:2px;background:currentColor;animation:checkPop .22s cubic-bezier(.3,1.7,.5,1)}
+@keyframes checkPop{from{transform:scale(.4) rotate(-25deg)}to{transform:translateY(-1px) rotate(-45deg) scale(1)}}
+.x{color:var(--ink)}
+.x:hover:not(:disabled){background:var(--bad);color:#fff}
+.x:disabled{opacity:.3;cursor:not-allowed}
+.hint{color:var(--soft);font-size:13px;font-weight:600;margin:2px 0 0}
+.btn{font:800 16px inherit;border:3px solid var(--edge);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 18px;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.55,.5,1),background .18s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.95)}
+.btn.go{background:var(--vio);color:#fff}
+.btn.sv{background:var(--yel);color:#1f2350}
+.btn.bad{background:var(--bad);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.acts .right{margin-left:auto}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(12,24,38,.55);display:grid;place-items:center;padding:16px;animation:fadeBg .2s ease;overflow:hidden}
+@keyframes fadeBg{from{opacity:0}to{opacity:1}}
+.mbox{position:relative;z-index:2;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:3px solid var(--edge);border-radius:24px;padding:22px;animation:pop .28s cubic-bezier(.28,1.45,.45,1)}
+.ebox{position:relative;z-index:2;width:min(440px,100%);background:var(--card);border:3px solid var(--edge);border-radius:24px;padding:22px;text-align:center;animation:wobbleAlert .34s cubic-bezier(.3,1.5,.5,1)}
+@keyframes wobbleAlert{0%{transform:scale(.9) rotate(-2deg);opacity:0}45%{transform:scale(1.02) rotate(1.5deg)}75%{transform:rotate(-1deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.ebadge{width:48px;height:48px;border-radius:50%;background:var(--bad);color:#fff;font:800 26px/1 "Baloo 2",sans-serif;display:grid;place-items:center;margin:0 auto 10px;animation:dotPulse .45s ease}
+.elist{list-style:none;padding:0;margin:12px 0 18px;display:grid;gap:8px;text-align:left}
+.elist li{background:var(--field);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;color:var(--ink)}
+.mhd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+@keyframes pop{from{transform:scale(.92) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.top{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.badge{width:156px;height:156px;border-radius:50%;background:var(--yel);color:#1f2350;border:4px solid var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:transform .28s cubic-bezier(.3,1.6,.4,1)}
+.badge.bump{transform:scale(1.08) rotate(-3deg)}
+.badge b{font:800 44px/1 "Baloo 2",sans-serif}
+.badge span{font-weight:800;font-size:14px}
+.stand{font:800 24px/1.2 "Baloo 2",Nunito,sans-serif;margin:0 0 10px;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.stand.flip{animation:standFlip .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes standFlip{0%{transform:translateY(-4px) scale(.96)}60%{transform:translateY(1px) scale(1.03)}100%{transform:none}}
+.ruler-wrap{position:relative;padding-top:26px}
+.gflag{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--card);font:800 12px/1 "Baloo 2",Nunito,sans-serif;padding:4px 8px;border-radius:8px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .15s ease}
+.gflag.show{opacity:1}
+.gflag::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:var(--ink)}
+.ruler{position:relative;height:20px;border-radius:999px;border:3px solid var(--edge);background:linear-gradient(90deg,var(--mint),var(--yel) 55%,var(--vio));margin:0 0 6px;cursor:ew-resize;touch-action:none;user-select:none;transition:transform .15s ease}
+.ruler.active{transform:scaleY(1.12)}
+.ruler i{position:absolute;top:-9px;width:16px;height:32px;margin-left:-8px;border-radius:8px;background:var(--ink);border:3px solid var(--card);pointer-events:none;transition:transform .15s ease}
+.ruler.active i{transform:scale(1.15)}
+.ends{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--soft);gap:8px}
+.mhint{font-size:12px;font-weight:700;color:var(--soft);margin:6px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mreset{font:800 12px inherit;border:2px solid var(--edge);background:var(--field);color:var(--ink);border-radius:999px;padding:2px 10px;cursor:pointer;transition:transform .15s ease}
+.mreset:hover{transform:scale(1.05)}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 0}
+dl div{background:var(--field);border-radius:16px;padding:12px 14px;transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+dl div:hover{transform:translateY(-2px)}
+dl div.stat-pop{animation:statPop .28s cubic-bezier(.3,1.6,.5,1)}
+@keyframes statPop{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+dt{font-size:13px;color:var(--soft);font-weight:700}dd{margin:0;font:800 24px "Baloo 2",sans-serif}
+.bars{margin-top:20px;display:grid;gap:10px}
+.bhd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bhd h3{font-size:18px}
+.b2{display:grid;grid-template-columns:minmax(90px,155px) 1fr 78px;gap:10px;align-items:center;font-weight:700;font-size:14px}
+.blab{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.blab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blab small{font-size:11px;color:var(--soft);font-weight:700}
+.tk{height:20px;background:var(--field);border-radius:10px;overflow:hidden;cursor:ew-resize;touch-action:none;user-select:none;border:2px solid transparent;transition:border-color .15s,transform .15s}
+.tk:hover,.tk.active{border-color:var(--edge);transform:scaleY(1.08)}
+.tk i{display:block;height:100%;border-radius:8px;min-width:8px;pointer-events:none;transition:width .14s cubic-bezier(.25,1.2,.4,1)}
+.ginp{font:800 14px inherit!important;text-align:right;padding:6px 8px!important;border-radius:10px!important;background:var(--field)!important;border:2px solid transparent!important}
+.ginp:focus{border-color:var(--vio)!important}
+.card2{border:3px solid var(--edge);border-radius:18px;padding:16px;margin-top:16px;background:var(--field);transition:transform .2s ease}
+.card2:hover{transform:translateY(-2px)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 0}
+.f label{font-weight:800;font-size:14px;display:grid;gap:4px}
+.f input{background:var(--card)}
+.ex{margin-top:12px;text-align:left}
+.note{margin:20px 4px 0;color:var(--soft);font-size:13px;font-weight:600;line-height:1.55}
+.panel{position:fixed;z-index:20;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:min(350px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:3px solid var(--edge);border-radius:24px;padding:16px;animation:panelSlide .26s cubic-bezier(.28,1.4,.45,1)}
+@keyframes panelSlide{from{opacity:0;transform:translateX(18px) scale(.97)}to{opacity:1;transform:none}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pback{padding:5px 12px;font-size:14px}
+.pt{font-weight:800;font-size:13px;color:var(--soft);margin:14px 0 6px}
+.panel .seg{display:flex}.panel .seg button{flex:1;padding:7px 6px;font-size:13px}
+.prev{display:flex;gap:12px;align-items:center;background:var(--bg);border:3px solid var(--edge);border-radius:16px;padding:12px;margin-top:12px;transition:background .25s ease}
+.prev i{width:46px;height:46px;border-radius:50%;background:var(--yel);border:3px solid var(--edge);flex:none;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.prev:hover i{transform:rotate(12deg) scale(1.05)}
+.prev b{display:block;height:10px;border-radius:5px;background:var(--vio);width:70%;transition:background .25s ease}
+.prev u{display:block;height:10px;border-radius:5px;background:var(--dot);width:45%;margin-top:6px;text-decoration:none;transition:background .25s ease}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{position:relative;aspect-ratio:1;border:0;border-radius:16px;background:var(--field);cursor:pointer;display:grid;place-items:center;padding:0;font-size:22px;font-weight:800;color:var(--ink);transition:transform .2s cubic-bezier(.3,1.6,.5,1),outline-color .15s}
+.tile:hover{transform:scale(1.07)}
+.tile:active{transform:scale(.94)}
+.sw{width:68%;aspect-ratio:1;border-radius:50%;display:block}
+.tile[aria-pressed="true"]{outline:3px solid var(--vio)}
+.tile[aria-pressed="true"]::after{content:"";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--vio);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:13px 13px;background-repeat:no-repeat;background-position:center;animation:checkPop .22s cubic-bezier(.3,1.7,.5,1)}
+.cbox{margin-top:10px;padding:12px;border:2px solid var(--edge);border-radius:16px;background:var(--field);animation:rowPop .24s ease}
+.cbox label{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--soft);margin-bottom:8px}
+.hsl{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:999px;border:2px solid var(--edge);background:linear-gradient(to right,hsl(0 85% 55%),hsl(60 85% 55%),hsl(120 85% 55%),hsl(180 85% 55%),hsl(240 85% 55%),hsl(300 85% 55%),hsl(360 85% 55%));cursor:pointer}
+.hsl::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--edge);cursor:pointer;transition:transform .15s ease}
+.hsl::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.hsl::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--edge);cursor:pointer}
+.pacts{display:flex;gap:8px;margin-top:14px}.pacts .btn{flex:1;padding:8px 12px;font-size:14px;text-align:center}
+.confetti-layer{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.cf{position:absolute;top:-16px;border-radius:3px;animation:cfFall var(--dur,1.4s) cubic-bezier(.2,.75,.4,1) var(--del,0s) forwards}
+@keyframes cfFall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}80%{opacity:1}100%{transform:translate3d(var(--dx,0px),102vh,0) rotate(var(--rot,540deg));opacity:0}}
+[hidden]{display:none!important}
+
+/* Mobile-first touch comfort (<= 640px) */
+@media (max-width:640px){
+ main{padding:20px 14px 48px}
+ .head{flex-direction:row;align-items:center}
+ .tools{padding-top:0}
+ .bar{flex-direction:column;align-items:stretch}
+ .bar .seg{width:100%;justify-content:space-between}
+ .bar .seg button{flex:1;padding:9px 8px;font-size:15px}
+ .dd{width:100%}
+ .dd-btn{width:100%;justify-content:space-between;padding:10px 16px;font-size:15px}
+ .dd-menu{left:0;right:0;min-width:0}
+ .sheet{padding:15px;border-radius:20px}
+ .hd,.row{grid-template-columns:10px 1fr 66px 70px 40px 36px;gap:6px}
+ .hd.term,.row.term{grid-template-columns:10px 1fr 70px 74px 36px}
+ input[type=number],.row input,.f input,.ginp{font-size:16px!important}
+ .inc,.x{height:40px;border-radius:12px}
+ .acts{gap:8px}
+ .acts .btn{padding:10px 14px;font-size:15px}
+ .acts .right{margin-left:0;flex:1 1 100%;padding:12px 18px;font-size:17px}
+ .panel{top:auto;right:12px;left:12px;bottom:12px;width:auto;max-width:none;max-height:84vh;border-radius:22px;padding:16px;animation:pop .26s cubic-bezier(.28,1.45,.45,1)}
+ .modal{padding:14px}
+ .mbox{width:100%;max-height:calc(100vh - 28px);border-radius:22px;padding:16px}
+ .ebox{width:100%;border-radius:22px;padding:18px 16px}
+ .top{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px}
+ .top>div:last-child{width:100%;text-align:left}
+ .badge{width:136px;height:136px}
+ .badge b{font-size:38px}
+ dl{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+ dl div{padding:10px 12px}
+ dd{font-size:21px}
+ .b2{grid-template-columns:minmax(68px,104px) 1fr 72px;gap:7px}
+ .f{grid-template-columns:1fr}
+ .card2 .acts .btn.go{width:100%;padding:12px 18px}
+}
+
+body[data-anim="off"],body[data-anim="off"] *,body[data-anim="off"] *::before,body[data-anim="off"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
+<body><main>
+<div class="head"><h1>GWA <mark>Buddy</mark></h1>
+ <div class="tools"><button class="btn" id="cz" aria-expanded="false" aria-controls="panel">Customize</button></div></div>
+<aside id="panel" class="panel" hidden role="dialog" aria-label="Customize">
+ <div class="ph">
+  <button class="btn pback" id="cx" aria-label="Back to calculator"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>Back</button>
+  <h3>Customize</h3>
+ </div>
+ <div class="prev" aria-hidden="true"><i></i><div style="flex:1"><b></b><u></u></div></div>
+ <p class="pt">Mode</p>
+ <div class="seg" role="group" aria-label="Mode"><button data-look="light">Light</button><button data-look="dark">Dark</button><button data-look="device">Device</button></div>
+ <p class="pt">Color</p>
+ <div class="grid" id="sw"></div>
+ <div class="cbox" id="cbox" hidden><label for="hr"><span>Custom color shade</span><span id="hv">205°</span></label><input type="range" id="hr" class="hsl" min="0" max="359" value="205" aria-label="Custom color hue"></div>
+ <p class="pt">Animations</p>
+ <div class="seg" role="group" aria-label="Animations"><button data-anim="on">On</button><button data-anim="off">Reduced</button></div>
+ <p class="pt">Touch buzz</p>
+ <div class="seg" role="group" aria-label="Touch buzz"><button data-buzz="on">On</button><button data-buzz="off">Off</button></div>
+ <p class="pt">Row spacing</p>
+ <div class="seg" role="group" aria-label="Row spacing"><button data-density="comfort">Comfort</button><button data-density="compact">Compact</button></div>
+ <div class="pacts"><button class="btn" id="rs">Reset</button><button class="btn go" id="ok">Done</button></div>
+</aside>
+<p class="sub">Enter your units and grades to calculate your GWA, save terms to track your OGWA, and plan the grades you need next.</p>
+<div class="bar">
+ <div class="seg" role="group" aria-label="Section"><button id="tg">GWA</button><button id="to">OGWA</button><button id="tp">Planner</button></div>
+ <div class="dd" id="sdd">
+  <button type="button" class="dd-btn" id="scbtn" aria-expanded="false" aria-controls="scmenu" aria-label="Grading scale"><span id="sclabel">5–1 scale</span><span class="dd-chev" aria-hidden="true"></span></button>
+  <div class="dd-menu" id="scmenu" role="listbox" aria-label="Grading scale options" hidden>
+   <button type="button" class="dd-opt" role="option" data-scale="ph" aria-selected="true">5–1 scale</button>
+   <button type="button" class="dd-opt" role="option" data-scale="gpa4" aria-selected="false">1–4 scaling</button>
+   <button type="button" class="dd-opt" role="option" data-scale="pc" aria-selected="false">1–100 scale</button>
+  </div>
+ </div>
+</div>
+
+<section class="sheet" id="pg">
+ <input class="tt" id="tn" placeholder="Title (optional), e.g. 1st Sem" aria-label="Title, optional">
+ <div class="hd"><span></span><span>Subject (optional)</span><span>Units</span><span>Grade</span><span title="Count in GWA">Count</span><span></span></div>
+ <div id="rows"></div>
+ <p class="hint">You need at least 2 counted subjects. Click the yellow button to re-include an excluded row.</p>
+ <div class="acts"><button class="btn" id="add">+ Add subject</button><button class="btn" id="clr">Clear all</button><button class="btn go right" id="calc">Calculate my GWA</button></div>
+</section>
+
+<section class="sheet" id="po" hidden>
+ <div class="hd term"><span></span><span>Term (optional)</span><span>Units</span><span>GWA</span><span></span></div>
+ <div id="trows"></div>
+ <p class="hint">You need at least 2 terms.</p>
+ <div class="acts"><button class="btn" id="tadd">+ Add term</button><button class="btn" id="tclr">Clear all</button><button class="btn go right" id="tcalc">Calculate my OGWA</button></div>
+</section>
+
+<section class="sheet" id="pt" hidden>
+ <h2>Grade planner</h2>
+ <p class="hint">Find the average grade you need to hit your goal.</p>
+ <div class="card2"><h3>This term</h3><p class="hint">Uses the counted subjects you entered on the GWA tab.</p>
+  <div class="f"><label>Target GWA<input type="number" step="any" inputmode="decimal" data-pl="t1" id="pt1" placeholder="Target GWA"></label><label>Units still to be graded<input type="number" step="any" min="0" inputmode="decimal" data-pl="r1" placeholder="Units"></label></div>
+  <div class="acts"><button class="btn go" data-plan="1">Find the grade I need</button></div></div>
+ <div class="card2"><h3>Overall (OGWA)</h3><p class="hint">Uses the terms you entered on the OGWA tab.</p>
+  <div class="f"><label>Target OGWA<input type="number" step="any" inputmode="decimal" data-pl="t2" id="pt2" placeholder="Target OGWA"></label><label>Units next term<input type="number" step="any" min="0" inputmode="decimal" data-pl="r2" placeholder="Units"></label></div>
+  <div class="acts"><button class="btn go" data-plan="2">Find the GWA I need</button></div></div>
+</section>
+
+<div id="rmod" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
+ <div class="confetti-layer" id="cf" aria-hidden="true"></div>
+ <div class="mbox">
+  <div class="mhd">
+   <h3 id="mtitle">Result</h3>
+   <button class="btn pback" id="mclose" aria-label="Close result"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>Back</button>
+  </div>
+  <div id="mout"></div>
+ </div>
+</div>
+
+<div id="emod" class="modal" hidden role="alertdialog" aria-modal="true" aria-labelledby="etitle">
+ <div class="ebox">
+  <div class="ebadge" aria-hidden="true">!</div>
+  <h3 id="etitle">Check your entries</h3>
+  <ul class="elist" id="elist"></ul>
+  <button class="btn bad" id="eclose">Got it</button>
+ </div>
+</div>
+
+<p class="note" id="nt">On the 5–1 scale, lower is better (1.0 is highest, 3.0 and below passes). Your school’s passing cut-off may differ, so check your handbook.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='gwa-buddy-v6',DH=205,DL='light',HUES=[205,225,250,275,300,335,355,15,30,45,70,100,140,165,185],COL=['var(--vio)','var(--pink)','var(--mint)','var(--yel)'];
+const SC={
+ ph:{label:'5–1 scale',min:1,max:5,best:1,worst:5,pass:3,low:1,dec:3,rng:'1.0 to 5.0',ph:'1.75',lo:'5.0',hi:'1.0 highest',nt:'On the 5–1 scale, lower is better (1.0 is highest, 3.0 and below passes). Your school’s passing cut-off may differ, so check your handbook.'},
+ gpa4:{label:'1–4 scaling',min:0,max:4,best:4,worst:1,pass:2,low:0,dec:3,rng:'0.0 to 4.0',ph:'3.50',lo:'1.0',hi:'4.0 highest',nt:'On the 1–4 scaling, higher is better (4.0 is highest, 2.0 and above passes). Your school’s passing cut-off may differ, so check your handbook.'},
+ pc:{label:'1–100 scale',min:0,max:100,best:100,worst:1,pass:75,low:0,dec:2,rng:'0 to 100',ph:'92',lo:'1',hi:'100 highest',nt:'On the 1–100 scale, higher is better (100 is highest, 75 and above passes). Your school’s passing cut-off may differ, so check your handbook.'}
+};
+const E=()=>({n:'',u:'',g:'',inc:true});
+let S={mode:'ph',tab:'gwa',name:'',hue:DH,look:DL,anim:'on',buzz:'on',density:'comfort',rows:[E(),E()],terms:[E(),E()],pl:{t1:'',r1:'',t2:'',r2:''}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.rows){S=Object.assign(S,x);if(!SC[S.mode])S.mode='ph';S.rows=S.rows.map(r=>Object.assign(E(),r));S.terms=S.terms.map(r=>Object.assign(E(),r))}}catch(e){}
+while(S.rows.length<2)S.rows.push(E());
+while(S.terms.length<2)S.terms.push(E());
+let LAST={},SIM=null,showC=!HUES.includes(S.hue),lastFocus=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const sc=()=>SC[S.mode]||SC.ph;
+const num=v=>{const x=parseFloat(v);return isNaN(x)?null:x};
+const okG=g=>{const s=sc();return g!==null&&g>=s.min&&g<=s.max};
+const passed=g=>{const s=sc();return s.low?g<=s.pass:g>=s.pass};
+const fmt=g=>g.toFixed(sc().dec);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=g=>{const s=sc(),r=s.low?(s.worst-g)/(s.worst-s.best)*100:(g-s.worst)/(s.best-s.worst)*100;return Math.max(0,Math.min(100,r))};
+const agg=v=>{const tu=v.reduce((a,r)=>a+r.u,0);return{tu,gwa:v.reduce((a,r)=>a+r.u*r.g,0)/tu}};
+const clampG=g=>{const s=sc();return Math.max(s.min,Math.min(s.max,g))};
+const reducedMotion=()=>S.anim==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tapBuzz=(ms=12)=>{if(S.buzz==='on'&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+
+function closeScaleMenu(){
+ $('#scmenu').hidden=true;
+ $('#scbtn').setAttribute('aria-expanded','false');
+}
+
+function launchConfetti(){
+ const layer=$('#cf');if(!layer||reducedMotion())return;
+ layer.innerHTML='';
+ const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();
+ const colors=[V('--vio'),V('--pink'),V('--mint'),V('--yel')];
+ for(let i=0;i<26;i++){
+  const piece=document.createElement('i');
+  piece.className='cf';
+  const left=Math.random()*100;
+  const w=7+Math.random()*7;
+  const h=w*(Math.random()>.5?1.4:0.8);
+  piece.style.cssText=`left:${left}%;width:${w}px;height:${h}px;background:${colors[i%colors.length]};--dur:${1.1+Math.random()*0.75}s;--del:${Math.random()*0.25}s;--dx:${(Math.random()-0.5)*160}px;--rot:${(Math.random()>.5?1:-1)*(360+Math.random()*420)}deg`;
+  layer.appendChild(piece);
+ }
+ setTimeout(()=>{layer.innerHTML=''},2100);
+}
+
+function pulseEl(el,cls){
+ if(!el||reducedMotion())return;
+ el.classList.remove(cls);
+ void el.offsetWidth;
+ el.classList.add(cls);
+}
+
+function openModal(title,html,celebrate=false){
+ lastFocus=document.activeElement;
+ $('#mtitle').textContent=title;
+ $('#mout').innerHTML=html;
+ $('#rmod').hidden=false;
+ $('#mclose').focus();
+ if(celebrate)launchConfetti();
+ else $('#cf').innerHTML='';
+}
+function closeModal(){
+ $('#rmod').hidden=true;
+ $('#mout').innerHTML='';
+ $('#cf').innerHTML='';
+ SIM=null;
+ if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function showAlert(items){
+ tapBuzz([18,30,18]);
+ lastFocus=document.activeElement;
+ $('#elist').innerHTML=items.map(msg=>'<li>'+esc(msg)+'</li>').join('');
+ $('#emod').hidden=false;
+ $('#eclose').focus();
+}
+function closeAlert(){
+ $('#emod').hidden=true;
+ $('#elist').innerHTML='';
+ if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+
+function check(list,label,requireAll=true){
+ const v=[],errs=[],s=sc(),gLabel=label==='Term'?'GWA':'grade';
+ list.forEach((r,i)=>{
+  if(r.inc===false)return;
+  const rawN=(r.n||'').trim(),rawU=String(r.u).trim(),rawG=String(r.g).trim();
+  const hasAny=rawN||rawU||rawG;
+  if(!hasAny&&!requireAll)return;
+  const name=rawN||label+' '+(i+1);
+  const u=num(rawU),g=num(rawG);
+  const badU=!rawU||!(u>0),badG=!rawG||!okG(g);
+  if(badU&&badG){errs.push(name+': enter units above 0 and a '+gLabel+' from '+s.rng+'.');return}
+  if(badU){errs.push(name+': enter units above 0.');return}
+  if(badG){errs.push(name+': enter a '+gLabel+' from '+s.rng+'.');return}
+  v.push({u,g,n:name})
+ });
+ return{v,errs}
+}
+function standing(g){
+ return passed(g)?'Passed!':'Below passing. Keep going!'
+}
+function syncSim(items,o,overrideGwa){
+ const s=sc(),{tu,gwa:calcGwa}=agg(items);
+ const gwa=overrideGwa!==undefined?overrideGwa:calcGwa;
+ const st=standing(gwa),p=pct(gwa);
+ const gs=items.map(r=>r.g),best=s.low?Math.min(...gs):Math.max(...gs),low=s.low?Math.max(...gs):Math.min(...gs);
+ const pu=items.filter(r=>passed(r.g)).reduce((a,r)=>a+r.u,0);
+ LAST={
+  modalTitle:o.modalTitle,
+  title:o.title,
+  gwa:fmt(gwa),
+  st,
+  tu,
+  cnt:items.length,
+  count:o.count,
+  chart:o.chart,
+  best:fmt(best),
+  low:fmt(low),
+  pu,
+  name:(o.name||'').trim(),
+  items:items.map(r=>({n:r.n,u:r.u,g:fmt(r.g),pct:Math.max(4,pct(r.g))}))
+ };
+ return{tu,gwa,st,p,best,low,pu}
+}
+function result(v,o){
+ const s=sc();
+ SIM={base:v.map(r=>({...r})),cur:v.map(r=>({...r})),o};
+ const d=syncSim(SIM.cur,o);
+ const bars=SIM.cur.map((r,i)=>{
+  const q=Math.max(4,pct(r.g));
+  return '<div class="b2"><div class="blab"><span>'+esc(r.n)+'</span><small>'+r.u+' '+(r.u===1?'unit':'units')+'</small></div>'+
+  '<div class="tk" data-tbar="'+i+'" role="slider" tabindex="0" aria-label="'+esc(r.n)+' grade" aria-valuemin="'+s.min+'" aria-valuemax="'+s.max+'" aria-valuenow="'+fmt(r.g)+'"><i data-sbar="'+i+'" style="width:'+q+'%;background:'+COL[i%4]+'"></i></div>'+
+  '<input type="number" step="any" inputmode="decimal" class="ginp" data-sinp="'+i+'" value="'+fmt(r.g)+'" aria-label="'+esc(r.n)+' grade input"></div>'
+ }).join('');
+ return '<div class="res-body"><div class="top"><div class="badge" id="rbadge"><b id="rgwa">'+fmt(d.gwa)+'</b><span>'+o.title+'</span></div><div><p class="stand" id="rstand">'+d.st+'</p>'+
+ '<div class="ruler-wrap"><div class="gflag" id="gflag" style="left:'+d.p+'%">'+fmt(d.gwa)+'</div>'+
+ '<div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Simulate GWA" aria-valuemin="'+s.min+'" aria-valuemax="'+s.max+'" aria-valuenow="'+fmt(d.gwa)+'"><i id="rpin" style="left:'+d.p+'%"></i></div></div><div class="ends"><span>'+s.lo+'</span><span>'+s.hi+'</span></div>'+
+ '<div class="mhint"><span>Drag the meter or any grade bar below to simulate</span><button type="button" class="mreset" id="mreset" hidden>Reset</button></div></div></div>'+
+ '<dl><div><dt>'+o.count+'</dt><dd id="scnt">'+v.length+'</dd></div><div><dt>Total units</dt><dd id="stu">'+d.tu+'</dd></div>'+
+ '<div><dt>Best grade</dt><dd id="sbest">'+fmt(d.best)+'</dd></div><div><dt>Lowest grade</dt><dd id="slow">'+fmt(d.low)+'</dd></div>'+
+ '<div><dt>Units passed</dt><dd id="spu">'+d.pu+'</dd></div><div><dt>Units failed</dt><dd id="sfail">'+(d.tu-d.pu)+'</dd></div></dl>'+
+ '<div class="bars"><div class="bhd"><h3>'+o.chart+'</h3><span class="hint">Drag bars or edit grades</span></div>'+bars+'</div>'+
+ '<div class="acts">'+(o.save?'<button class="btn sv" id="toO">Save to OGWA</button>':'')+'<button class="btn go" data-pdf>Download PDF</button></div><div class="ex" id="ex"></div></div>'
+}
+function refreshSimUI(overrideGwa,isReset=false,showFlag=false){
+ if(!SIM)return;
+ const prevStand=$('#rstand')?.textContent;
+ const prevBest=$('#sbest')?.textContent;
+ const prevLow=$('#slow')?.textContent;
+ const prevPu=$('#spu')?.textContent;
+ const prevFail=$('#sfail')?.textContent;
+
+ const d=syncSim(SIM.cur,SIM.o,overrideGwa);
+ $('#rgwa').textContent=fmt(d.gwa);
+ $('#rstand').textContent=d.st;
+ $('#rpin').style.left=d.p+'%';
+ const flag=$('#gflag');
+ if(flag){
+  flag.textContent=fmt(d.gwa);
+  flag.style.left=d.p+'%';
+  flag.classList.toggle('show',showFlag);
+ }
+ $('#ruler').setAttribute('aria-valuenow',fmt(d.gwa));
+ $('#sbest').textContent=fmt(d.best);
+ $('#slow').textContent=fmt(d.low);
+ $('#spu').textContent=d.pu;
+ $('#sfail').textContent=d.tu-d.pu;
+
+ pulseEl($('#rbadge'),'bump');
+ if(prevStand&&prevStand!==d.st)pulseEl($('#rstand'),'flip');
+ if(prevBest&&prevBest!==fmt(d.best))pulseEl($('#sbest').parentElement,'stat-pop');
+ if(prevLow&&prevLow!==fmt(d.low))pulseEl($('#slow').parentElement,'stat-pop');
+ if(prevPu&&prevPu!==String(d.pu))pulseEl($('#spu').parentElement,'stat-pop');
+ if(prevFail&&prevFail!==String(d.tu-d.pu))pulseEl($('#sfail').parentElement,'stat-pop');
+
+ SIM.cur.forEach((r,i)=>{
+  const tk=$('[data-tbar="'+i+'"]'),bar=$('[data-sbar="'+i+'"]'),inp=$('[data-sinp="'+i+'"]');
+  if(tk)tk.setAttribute('aria-valuenow',fmt(r.g));
+  if(bar)bar.style.width=Math.max(4,pct(r.g))+'%';
+  if(inp&&document.activeElement!==inp)inp.value=fmt(r.g);
+ });
+ $('#mreset').hidden=isReset;
+ $('#ex').innerHTML='';
+}
+function updateMeter(targetGwa,isReset=false,showFlag=false){
+ if(!SIM)return;
+ const base=SIM.base;
+ const g=isReset?agg(base).gwa:clampG(targetGwa);
+ const diff=g-agg(base).gwa;
+ SIM.cur=isReset?base.map(r=>({...r})):base.map(r=>({...r,g:clampG(r.g+diff)}));
+ refreshSimUI(g,isReset,showFlag);
+}
+function updateItemGrade(idx,newGrade,fromInput=false,showFlag=false){
+ if(!SIM||!SIM.cur[idx])return;
+ SIM.cur[idx].g=clampG(newGrade);
+ refreshSimUI(undefined,false,showFlag);
+ if(fromInput){
+  const inp=$('[data-sinp="'+idx+'"]');
+  if(inp)inp.value=fmt(SIM.cur[idx].g);
+ }
+}
+function clientXToGrade(el,clientX){
+ const rect=el.getBoundingClientRect();
+ const ratio=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
+ const s=sc();
+ const raw=s.low?s.worst-ratio*(s.worst-s.best):s.worst+ratio*(s.best-s.worst);
+ const step=Math.pow(10,s.dec);
+ return Math.round(raw*step)/step;
+}
+function need(t,U0,G0,U1,what){
+ const s=sc(),req=(t*(U0+U1)-G0*U0)/U1,reach=(s.best*U1+G0*U0)/(U0+U1);
+ const imp=s.low?req<s.best:req>s.best,safe=s.low?req>=s.pass:req<=s.pass;
+ let line;
+ if(imp)line='Hmm, even perfect grades won’t reach that target. The best you could reach is '+fmt(reach)+'. Try a closer goal.';
+ else if(safe)line='You’re in great shape! Even a passing '+fmt(s.pass)+' keeps you at or better than your target.';
+ else line='You need an average of '+fmt(req)+(s.low?' or better':' or higher')+' in your next '+U1+' units.';
+ return '<div class="res-body"><p class="stand">'+line+'</p><p class="hint">Right now: '+fmt(G0)+' over '+U0+' units. Goal: '+fmt(t)+' ('+what+').</p></div>'
+}
+function rowsHtml(list,k,min,p1,p2){
+ const sub=k==='rows';
+ return list.map((r,i)=>{
+  const on=r.inc!==false;
+  return '<div class="row'+(sub?'':' term')+(on?'':' off')+'"><span class="dot" style="background:'+COL[i%4]+'"></span>'+
+  '<input data-k="'+k+'" data-i="'+i+'" data-f="n" value="'+esc(r.n)+'" placeholder="'+p1+'" aria-label="Name, optional">'+
+  '<input data-k="'+k+'" data-i="'+i+'" data-f="u" type="number" min="0" step="any" inputmode="decimal" value="'+esc(r.u)+'" placeholder="Unit" aria-label="Units">'+
+  '<input data-k="'+k+'" data-i="'+i+'" data-f="g" type="number" step="any" inputmode="decimal" value="'+esc(r.g)+'" placeholder="'+p2+'" aria-label="'+p2+'">'+
+  (sub?'<button class="inc" data-inc="'+i+'" aria-pressed="'+on+'" title="'+(on?'Counted in GWA (click to exclude)':'Excluded from GWA (click to re-enable)')+'" aria-label="'+(on?'Counted in GWA':'Excluded from GWA')+'"></button>':'')+
+  '<button class="x" data-del="'+k+'" data-i="'+i+'" aria-label="Remove row"'+(list.length<=min?' disabled title="At least '+min+' needed"':'')+'><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></div>'
+ }).join('')
+}
+function draw(){
+ const s=sc();paint();
+ $('#sclabel').textContent=s.label;
+ $$('[data-scale]').forEach(opt=>opt.setAttribute('aria-selected',opt.dataset.scale===S.mode));
+ $('#nt').textContent=s.nt;
+ $('#rows').innerHTML=rowsHtml(S.rows,'rows',2,'Subject name','Grade');
+ $('#trows').innerHTML=rowsHtml(S.terms,'terms',2,'Term name','GWA');
+ $('#tn').value=S.name;
+ $$('[data-pl]').forEach(i=>i.value=S.pl[i.dataset.pl]);
+ ['g','o','p'].forEach(k=>{const on=S.tab==={g:'gwa',o:'ogwa',p:'plan'}[k];$('#p'+(k==='g'?'g':k==='o'?'o':'t')).hidden=!on;$('#t'+k).setAttribute('aria-pressed',on)});
+ save()
+}
+function animateRemoveRow(btn){
+ const row=btn.closest('.row');
+ if(!row||reducedMotion()){S[btn.dataset.del].splice(+btn.dataset.i,1);draw();return}
+ row.classList.add('leaving');
+ setTimeout(()=>{S[btn.dataset.del].splice(+btn.dataset.i,1);draw()},170);
+}
+function run(list,label,min,o){
+ const c=check(list,label,true);
+ if(c.errs.length){showAlert(c.errs);return}
+ if(c.v.length<min){showAlert(['Add at least '+min+(label==='Subject'?' counted ':' ')+label.toLowerCase()+(min>1?'s':'')+' with units and a grade.']);return}
+ const {gwa}=agg(c.v);
+ tapBuzz(16);
+ openModal(o.modalTitle,result(c.v,o),passed(gwa))
+}
+function plan(w){
+ const s=sc();
+ const c=check(w==1?S.rows:S.terms,w==1?'Subject':'Term',false);
+ if(c.errs.length){showAlert(c.errs);return}
+ if(!c.v.length){showAlert([w==1?'Enter your subjects on the GWA tab first.':'Enter your terms on the OGWA tab first.']);return}
+ const a=agg(c.v),t=num(S.pl['t'+w]),r=num(S.pl['r'+w]),errs=[];
+ if(!okG(t))errs.push('Enter a target from '+s.rng+'.');
+ if(!(r>0))errs.push('Enter how many units are left.');
+ if(errs.length){showAlert(errs);return}
+ const req=(t*(a.tu+r)-a.gwa*a.tu)/r;
+ const reachable=s.low?req>=s.best:req<=s.best;
+ tapBuzz(16);
+ openModal(w==1?'This Term Goal':'Overall OGWA Goal',need(t,a.tu,a.gwa,r,w==1?'this term':'overall'),reachable)
+}
+async function renderCardCanvas(){
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ const items=LAST.items||[];
+ const listTop=340;
+ const rowH=44;
+ const listBlock=items.length?52+items.length*rowH+20:0;
+ const H=Math.max(540,listTop+listBlock+56);
+ const W=900;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();
+ const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)};
+ const F='"Baloo 2",Nunito,system-ui,sans-serif';
+
+ x.fillStyle=V('--bg');x.fillRect(0,0,W,H);
+ x.fillStyle=V('--card');rr(32,32,W-64,H-64,36);x.fill();x.lineWidth=5;x.strokeStyle=V('--edge');x.stroke();
+
+ const docTitle=LAST.name||LAST.modalTitle||'GWA Result';
+ x.textAlign='left';x.fillStyle=V('--ink');x.font='800 34px '+F;x.fillText(docTitle,68,94,W-136);
+ x.strokeStyle=V('--soft');x.lineWidth=2;x.setLineDash([7,6]);x.beginPath();x.moveTo(68,112);x.lineTo(W-68,112);x.stroke();x.setLineDash([]);
+
+ x.fillStyle=V('--yel');x.beginPath();x.arc(150,218,82,0,Math.PI*2);x.fill();x.lineWidth=5;x.strokeStyle=V('--edge');x.stroke();
+ x.fillStyle='#1f2350';x.textAlign='center';x.font='800 44px '+F;x.fillText(LAST.gwa,150,230,145);
+ x.font='800 15px '+F;x.fillText(LAST.title,150,256,140);
+
+ x.textAlign='left';x.fillStyle=V('--ink');x.font='800 26px '+F;x.fillText(LAST.st,262,162,560);
+
+ const stats=[
+  [LAST.count,LAST.cnt],
+  ['Total units',LAST.tu],
+  ['Best grade',LAST.best],
+  ['Lowest grade',LAST.low],
+  ['Units passed',LAST.pu],
+  ['Units failed',LAST.tu-LAST.pu]
+ ];
+ stats.forEach((s,i)=>{
+  const col=i%3,row=Math.floor(i/3);
+  const px=262+col*192,py=182+row*64;
+  x.fillStyle=V('--field');rr(px,py,180,54,14);x.fill();
+  x.fillStyle=V('--soft');x.font='700 13px '+F;x.fillText(s[0],px+14,py+20,154);
+  x.fillStyle=V('--ink');x.font='800 22px '+F;x.fillText(String(s[1]),px+14,py+45,154);
+ });
+
+ if(items.length){
+  x.fillStyle=V('--ink');x.font='800 22px '+F;x.fillText(LAST.chart||'Grades breakdown',68,listTop+24,W-136);
+  const palette=[V('--vio'),V('--pink'),V('--mint'),V('--yel')];
+  items.forEach((it,i)=>{
+   const y=listTop+42+i*rowH;
+   x.fillStyle=V('--field');rr(68,y,W-136,36,12);x.fill();
+   x.fillStyle=V('--ink');x.font='700 16px '+F;x.textAlign='left';
+   x.fillText(it.n,84,y+24,230);
+   x.fillStyle=V('--soft');x.font='700 14px '+F;
+   x.fillText(it.u+' '+(it.u===1?'unit':'units'),324,y+24,90);
+   const bx=420,bw=310;
+   x.fillStyle=V('--card');rr(bx,y+11,bw,14,7);x.fill();
+   x.fillStyle=palette[i%4];rr(bx,y+11,Math.max(10,(it.pct/100)*bw),14,7);x.fill();
+   x.fillStyle=V('--ink');x.font='800 17px '+F;x.textAlign='right';
+   x.fillText(it.g,W-84,y+24,80);
+  });
+ }
+
+ x.textAlign='left';x.fillStyle=V('--soft');x.font='700 15px '+F;x.fillText('Made with GWA Buddy',68,H-46);
+ return c;
+}
+async function makePdfBlob(){
+ const c=await renderCardCanvas();
+ const jpegDataUrl=c.toDataURL('image/jpeg',0.95);
+ const b64=jpegDataUrl.split(',')[1];
+ const bin=atob(b64);
+ const imgBytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)imgBytes[i]=bin.charCodeAt(i);
+
+ const ptW=595.28;
+ const margin=28;
+ const drawW=ptW-margin*2;
+ const drawH=drawW*(c.height/c.width);
+ const ptH=Math.max(drawH+margin*2,420);
+ const drawY=(ptH-drawH)/2;
+
+ const enc=new TextEncoder();
+ const parts=[];
+ const offsets=[0];
+ let len=0;
+ const pushStr=s=>{const u=enc.encode(s);parts.push(u);len+=u.length};
+ const pushBytes=u=>{parts.push(u);len+=u.length};
+
+ pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+ offsets.push(len);
+ pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+ offsets.push(len);
+ pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+ offsets.push(len);
+ pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW.toFixed(2)} ${ptH.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+
+ offsets.push(len);
+ pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+ pushBytes(imgBytes);
+ pushStr('\nendstream\nendobj\n');
+
+ const content=`q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${margin.toFixed(2)} ${drawY.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+ offsets.push(len);
+ pushStr(`5 0 obj\n<< /Length ${content.length} >>\nstream\n${content}endstream\nendobj\n`);
+
+ const xrefStart=len;
+ pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+ for(let i=1;i<offsets.length;i++){
+  pushStr(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ }
+ pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+ return new Blob(parts,{type:'application/pdf'});
+}
+
+function paint(){
+ const R=document.documentElement,dark=S.look==='dark'||(S.look==='device'&&matchMedia('(prefers-color-scheme:dark)').matches),h=S.hue,k=(s,l,d)=>'hsl('+((h+(d||0))%360)+' '+s+'% '+l+'%)';
+ const v=dark?{'--bg':k(40,13),'--dot':k(35,19),'--ink':k(100,96),'--soft':k(35,75),'--card':k(35,19),'--field':k(40,14),'--edge':k(80,76),'--vio':k(80,56),'--pink':k(90,68,35),'--mint':k(55,55,150),'--yel':'#ffc93c','--bad':'#ff7a8d'}:{'--bg':k(100,95),'--dot':k(100,87),'--ink':k(55,16),'--soft':k(25,42),'--card':k(100,99),'--field':k(100,96),'--edge':k(55,16),'--vio':k(75,48),'--pink':k(90,65,35),'--mint':k(60,58,150),'--yel':'#ffc93c','--bad':'#d62839'};
+ for(const n in v)R.style.setProperty(n,v[n]);R.style.colorScheme=dark?'dark':'light';
+ document.body.dataset.anim=S.anim;
+ document.body.dataset.density=S.density;
+ $$('[data-look]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===S.look));
+ $$('[data-hue]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.hue===S.hue));
+ $$('[data-anim]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.anim===S.anim));
+ $$('[data-buzz]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.buzz===S.buzz));
+ $$('[data-density]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.density===S.density));
+ const cOn=!HUES.includes(S.hue)||showC,ct=$('#ct');
+ if(ct)ct.setAttribute('aria-pressed',cOn);
+ $('#cbox').hidden=!cOn;$('#hr').value=S.hue;$('#hv').textContent=S.hue+'°';
+ $$('.ex').forEach(b=>b.innerHTML='')
+}
+function buildPanel(){
+ $('#sw').innerHTML=HUES.map(h=>'<button class="tile" data-hue="'+h+'" aria-label="Color '+h+'"><span class="sw" style="background:linear-gradient(to bottom,hsl('+h+' 70% 30%) 50%,transparent 50%),linear-gradient(to right,hsl('+h+' 85% 80%) 50%,hsl('+h+' 8% 45%) 50%)"></span></button>').join('')+'<button class="tile" id="ct" title="Pick custom color" aria-label="Pick custom color">+</button>';
+}
+const closeP=()=>{$('#panel').hidden=true;$('#cz').setAttribute('aria-expanded','false')};
+
+let dragTarget=null;
+document.addEventListener('pointerdown',e=>{
+ const ruler=e.target.closest('#ruler');
+ if(ruler){tapBuzz(8);dragTarget={type:'meter',el:ruler};ruler.classList.add('active');ruler.setPointerCapture(e.pointerId);updateMeter(clientXToGrade(ruler,e.clientX),false,true);return}
+ const tbar=e.target.closest('[data-tbar]');
+ if(tbar){tapBuzz(8);dragTarget={type:'bar',el:tbar,idx:+tbar.dataset.tbar};tbar.classList.add('active');tbar.setPointerCapture(e.pointerId);updateItemGrade(dragTarget.idx,clientXToGrade(tbar,e.clientX),false,true)}
+});
+document.addEventListener('pointermove',e=>{
+ if(!dragTarget)return;
+ const val=clientXToGrade(dragTarget.el,e.clientX);
+ if(dragTarget.type==='meter')updateMeter(val,false,true);
+ else updateItemGrade(dragTarget.idx,val,false,true);
+});
+function endDrag(){
+ if(!dragTarget)return;
+ dragTarget.el.classList.remove('active');
+ dragTarget=null;
+ const flag=$('#gflag');
+ if(flag)flag.classList.remove('show');
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.matches('input[type="number"]')){
+  const clean=t.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1');
+  if(clean!==t.value)t.value=clean;
+ }
+ if(t.dataset.sinp!==undefined){
+  const v=num(t.value);
+  if(v!==null)updateItemGrade(+t.dataset.sinp,v,false,false);
+  return;
+ }
+ if(t.id==='hr'){S.hue=+t.value;paint();save();return}
+ if(t.id==='tn'){S.name=t.value;save();return}
+ if(t.dataset.pl){S.pl[t.dataset.pl]=t.value;save();return}
+ if(t.dataset.k){S[t.dataset.k][+t.dataset.i][t.dataset.f]=t.value;save()}
+});
+document.addEventListener('change',e=>{
+ if(e.target.dataset.sinp!==undefined){
+  const idx=+e.target.dataset.sinp;
+  const v=num(e.target.value);
+  updateItemGrade(idx,v===null?SIM.base[idx].g:v,true,false);
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.id==='ruler'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+  e.preventDefault();const s=sc(),cur=num($('#rgwa').textContent),step=S.mode==='pc'?1:0.05;
+  const dir=(e.key==='ArrowRight'?1:-1)*(s.low?-1:1);
+  updateMeter(cur+dir*step,false,true);return;
+ }
+ if(e.target.dataset.tbar!==undefined&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+  e.preventDefault();const idx=+e.target.dataset.tbar,s=sc(),step=S.mode==='pc'?1:0.05;
+  const dir=(e.key==='ArrowRight'?1:-1)*(s.low?-1:1);
+  updateItemGrade(idx,SIM.cur[idx].g+dir*step,false,true);return;
+ }
+ if(e.target.matches('input[type="number"]')&&['e','E','+','-'].includes(e.key)){e.preventDefault();return}
+ if(e.key==='Escape'){
+  if(!$('#scmenu').hidden){closeScaleMenu();$('#scbtn').focus();return}
+  if(!$('#emod').hidden){closeAlert();return}
+  if(!$('#rmod').hidden){closeModal();return}
+  if(!$('#panel').hidden){closeP();$('#cz').focus();return}
+ }
+ if(e.key==='Enter'&&e.target.matches('.row input')){e.preventDefault();const k=e.target.dataset.k,ins=$$('#'+(k==='rows'?'rows':'trows')+' .row input'),i=ins.indexOf(e.target);if(i>-1&&i<ins.length-1)ins[i+1].focus();else $(k==='rows'?'#calc':'#tcalc').click()}
+});
+document.addEventListener('click',async e=>{
+ if(!$('#scmenu').hidden&&!e.target.closest('#sdd'))closeScaleMenu();
+ if(e.target.id==='emod'){closeAlert();return}
+ if(e.target.id==='rmod'){closeModal();return}
+ const p=$('#panel');if(!p.hidden&&!p.contains(e.target)&&!e.target.closest('#cz'))closeP();
+ const t=e.target.closest('button');if(!t||t.disabled)return;
+ if(t.id==='scbtn'){const m=$('#scmenu');const open=m.hidden;m.hidden=!open;t.setAttribute('aria-expanded',open);return}
+ if(t.dataset.scale){tapBuzz(10);S.mode=t.dataset.scale;closeScaleMenu();draw();return}
+ if(t.id==='mreset'){tapBuzz(10);updateMeter(0,true,false);return}
+ if(t.id==='eclose'){closeAlert();return}
+ if(t.id==='mclose'){closeModal();return}
+ if(t.id==='cz'){tapBuzz(10);p.hidden=!p.hidden;t.setAttribute('aria-expanded',!p.hidden);return}
+ if(t.id==='cx'||t.id==='ok'){closeP();$('#cz').focus();return}
+ if(t.id==='ct'){showC=!showC;paint();if(showC)$('#hr').focus();return}
+ if(t.dataset.look){tapBuzz(8);S.look=t.dataset.look;paint();save();return}
+ if(t.dataset.hue){tapBuzz(8);S.hue=+t.dataset.hue;showC=false;paint();save();return}
+ if(t.dataset.anim){tapBuzz(8);S.anim=t.dataset.anim;paint();save();return}
+ if(t.dataset.buzz){tapBuzz(8);S.buzz=t.dataset.buzz;if(S.buzz==='on')tapBuzz(12);paint();save();return}
+ if(t.dataset.density){tapBuzz(8);S.density=t.dataset.density;paint();save();return}
+ if(t.id==='rs'){tapBuzz(12);S.hue=DH;S.look=DL;S.anim='on';S.buzz='on';S.density='comfort';showC=false;paint();save();return}
+ if(t.dataset.plan){plan(t.dataset.plan);return}
+ if(t.dataset.pdf!==undefined){
+  const b=t.closest('.res-body').querySelector('.ex');
+  t.disabled=true;t.textContent='Generating PDF...';
+  try{
+   const blob=await makePdfBlob();
+   const url=URL.createObjectURL(blob);
+   const fname=((LAST.name||LAST.modalTitle||'gwa-buddy').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'gwa-buddy')+'.pdf';
+   const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+   tapBuzz(14);
+   b.innerHTML='<p class="hint">Downloaded <b>'+esc(fname)+'</b>!</p>';
+  }finally{
+   t.disabled=false;t.textContent='Download PDF';
+  }
+  return;
+ }
+ if(t.dataset.inc!==undefined){tapBuzz(8);const i=+t.dataset.inc;S.rows[i].inc=S.rows[i].inc===false;draw();return}
+ if(t.dataset.del){tapBuzz(10);animateRemoveRow(t);return}
+ else if(t.id==='add'){tapBuzz(10);S.rows.push(E());draw();const r=$$('#rows .row');r[r.length-1].children[1].focus()}
+ else if(t.id==='tadd'){tapBuzz(10);S.terms.push(E());draw();const r=$$('#trows .row');r[r.length-1].children[1].focus()}
+ else if(t.id==='clr'){tapBuzz(12);S.rows=[E(),E()];S.name='';draw()}
+ else if(t.id==='tclr'){tapBuzz(12);S.terms=[E(),E()];draw()}
+ else if(t.id==='calc')run(S.rows,'Subject',2,{modalTitle:S.name.trim()||'GWA Result',title:'your GWA',count:'Subjects counted',chart:'Your grades',save:1,name:S.name});
+ else if(t.id==='tcalc')run(S.terms,'Term',2,{modalTitle:'OGWA Result',title:'your OGWA',count:'Terms counted',chart:'GWA per term'});
+ else if(t.id==='toO'){
+  const c=check(S.rows,'Subject',true);if(c.errs.length||c.v.length<2)return;
+  const a=agg(c.v),cn=(S.name||'').trim(),row={n:cn||'Term '+(S.terms.filter(r=>r.u||r.g).length+1),u:String(a.tu),g:fmt(a.gwa),inc:true};
+  const e0=S.terms.findIndex(r=>!r.u&&!r.g&&!r.n);if(e0>-1)S.terms[e0]=row;else S.terms.push(row);
+  tapBuzz(12);closeModal();S.tab='ogwa';draw()
+ }
+ else if(t.id==='tg'){tapBuzz(8);S.tab='gwa';draw()}else if(t.id==='to'){tapBuzz(8);S.tab='ogwa';draw()}else if(t.id==='tp'){tapBuzz(8);S.tab='plan';draw()}
+});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(S.look==='device')paint()});
+buildPanel();draw();
+</script></body></html>
